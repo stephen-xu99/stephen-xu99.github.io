@@ -58,7 +58,7 @@
     </figure>
     <div class="chap">
       <h2>The program in eight minutes</h2>
-      <p>A narrated, geometric overview (8 min 30 s, with English captions). Scenes on published and posted work carry a band that states the result precisely; work that is not yet posted is marked as in preparation or working draft and described by its question and approach.</p>
+      <p>A narrated, geometric overview (7 min 53 s, with English captions). Scenes on published and posted work carry a band that states the result precisely; work that is not yet posted is marked as in preparation or working draft and described only by the question it asks.</p>
       <ol class="chapters">
         <li><button type="button" aria-label="Play The classical picture at 0:16" data-t="16.48">0:16</button><span><b>The classical picture.</b> Scores, gradients and the convolution theorem.</span></li>
         <li><button type="button" aria-label="Play The break at 1:29" data-t="89.45">1:29</button><span><b>The break.</b> A decision creates a fold at a tie.</span></li>
@@ -66,10 +66,10 @@
         <li><button type="button" aria-label="Play Reach at 3:23" data-t="203.78">3:23</button><span><b>Reach.</b> Treatment values, instrumental variables, calibration and mediation.</span></li>
         <li><button type="button" aria-label="Play Optimality at 3:49" data-t="229.88">3:49</button><span><b>Optimality.</b> What must an optimal estimator look like?</span></li>
         <li><button type="button" aria-label="Play Crumpled sheets at 4:39" data-t="279.87">4:39</button><span><b>Crumpled sheets.</b> Origami, microsupport and a plane through a corner.</span></li>
-        <li><button type="button" aria-label="Play Estimation at 5:57" data-t="357.73">5:57</button><span><b>Estimation.</b> How might we pool or target along a tie?</span></li>
-        <li><button type="button" aria-label="Play Automation at 6:46" data-t="406.58">6:46</button><span><b>Automation.</b> Can a program trace gradients through a decision?</span></li>
-        <li><button type="button" aria-label="Play The program at 7:26" data-t="446.10">7:26</button><span><b>The program.</b> From classical ideas to open questions.</span></li>
-        <li><button type="button" aria-label="Play Epilogue at 8:12" data-t="492.39">8:12</button><span><b>Epilogue.</b> Closing reflection and portrait credits.</span></li>
+        <li><button type="button" aria-label="Play Estimation at 5:57" data-t="357.73">5:57</button><span><b>Estimation.</b> Can machine-learned fits reach the bound?</span></li>
+        <li><button type="button" aria-label="Play Automation at 6:24" data-t="384.50">6:24</button><span><b>Automation.</b> Can the estimator be built without deriving gradients by hand?</span></li>
+        <li><button type="button" aria-label="Play The program at 6:48" data-t="408.83">6:48</button><span><b>The program.</b> From classical ideas to open questions.</span></li>
+        <li><button type="button" aria-label="Play Epilogue at 7:35" data-t="455.12">7:35</button><span><b>Epilogue.</b> Closing reflection and portrait credits.</span></li>
       </ol>
     </div>
   </div>
@@ -91,23 +91,23 @@
       <div class="pr" role="row">
         <div class="layer" role="rowheader"><b>Precision</b>What precision is attainable, and what error cannot be avoided</div>
         <div class="cell" role="cell"><span class="side">Estimator side</span><span class="chip arx">arXiv 2026</span><b>Efficiency optimality without pathwise differentiability: a variational theory for marginal-integral functionals</b><span class="who">Xu and Guo</span></div>
-        <div class="cell" role="cell"><span class="side">Path side</span><span class="chip arx">arXiv 2026</span><b>On the convolution theorem for directionally pathwise differentiable functionals</b><span class="who">Xu, sole author</span><span class="also"><span class="chip wip">Working draft</span> Convolution factors and singularities of local error distributions (monograph length)</span></div>
+        <div class="cell" role="cell"><span class="side">Path side</span><span class="chip arx">arXiv 2026</span><b>On the convolution theorem for directionally pathwise differentiable functionals</b><span class="who">Xu, sole author</span><span class="also"><span class="chip wip">Working draft</span> Convolution factors and singularities of local error distributions</span></div>
       </div>
 
       <div class="pr" role="row">
         <div class="layer" role="rowheader"><b>Estimation</b>How to attain it with machine-learned nuisance functions</div>
-        <div class="cell" role="cell"><span class="side">Estimator side</span><span class="chip wip">In progress</span><b>Variational debiased machine learning</b><span class="who">Efficient estimation for marginal-integral targets, with the conditions that cannot be dropped</span></div>
-        <div class="cell" role="cell"><span class="side">Path side</span><span class="chip wip">In progress</span><b>TMLE for directionally pathwise differentiable functionals</b><span class="who">Targeted maximum likelihood estimation that stays valid at a tie</span></div>
+        <div class="cell" role="cell"><span class="side">Estimator side</span><span class="chip wip">In progress</span><b>Variational debiased machine learning</b></div>
+        <div class="cell" role="cell"><span class="side">Path side</span><span class="chip wip">In progress</span><b>TMLE for directionally pathwise differentiable functionals</b></div>
       </div>
 
       <div class="pr" role="row">
         <div class="layer" role="rowheader"><b>Automation</b>How to build the estimator without deriving gradients by hand</div>
-        <div class="cell" role="cell"><span class="side">Estimator side</span><span class="chip wip">In progress</span><b>Loss-based automation</b><span class="who">Learning the efficient estimator directly, in the spirit of Riesz regression</span></div>
-        <div class="cell" role="cell"><span class="side">Path side</span><span class="chip wip">In progress</span><b>Automatic debiasing at kinks</b><span class="who">From a program that computes the target to the estimator, in the spirit of automatic differentiation</span></div>
+        <div class="cell" role="cell"><span class="side">Estimator side</span><span class="chip wip">In progress</span><b>Loss-based automation</b></div>
+        <div class="cell" role="cell"><span class="side">Path side</span><span class="chip wip">In progress</span><b>Automatic debiasing at kinks</b></div>
       </div>
     </div>
 
-    <p class="after"><b>Targets covered</b> include the value of an optimal treatment policy, Balke–Pearl instrumental-variable bounds, natural indirect effects in mediation and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>1</mn></msup></mrow><annotation encoding="application/x-tex">L^1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span> calibration error. <b>Applied extensions in progress:</b> budget-constrained treatment rules, welfare at Nash equilibrium under network interference, and post-selection Mendelian randomization.</p>
+    <p class="after"><b>Targets covered</b> include the value of an optimal treatment policy, Balke–Pearl instrumental-variable bounds, natural indirect effects in mediation and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>1</mn></msup></mrow><annotation encoding="application/x-tex">L^1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span> calibration error.</p>
   </div>
 </section>
 
@@ -227,7 +227,7 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
     <p class="src">Xu, <a href="https://arxiv.org/abs/2609.23545">arXiv:2609.23545</a></p>
     <div class="cols2">
       <p>The second route starts from the classical side. Following van der Vaart (1991) and Hirano and Porter (2012), the paper localizes the linearity that regularity requires to subspaces and cones of paths, proves a convolution theorem along them, and identifies a common Gaussian factor that every estimator regular along the core must carry. For the optimal policy value it gives the same efficiency bound as the variational theory.</p>
-      <p>It also describes the local limits of asymptotically linear estimators, shows that the efficient one is unique, and splits the local minimax risk into the Gaussian part and a remainder off the core. A monograph-length working draft follows that remainder further: what optimality, or a stable error law, forces without any regularity, and what is left beyond the Gaussian factor.</p>
+      <p>It also describes the local limits of asymptotically linear estimators, shows that the efficient one is unique, and splits the local minimax risk into the Gaussian part and a remainder off the core. A working draft asks what optimality alone implies when no regularity is assumed.</p>
     </div>
     <div class="map">
       <h3>From classical theory to kinks</h3>
