@@ -46,6 +46,8 @@ img { max-width: 100%; }
 
 /* header */
 .hero { position: relative; background: var(--band); color: #fff; overflow: hidden; padding-top: clamp(28px, 4vw, 56px); }
+/* a little depth behind the figure: a soft light at its centre, darker toward the corners */
+.hero.pf, .hero.sheet { background-image: radial-gradient(ellipse 52% 62% at 72% 46%, rgba(96, 150, 220, 0.16), rgba(96, 150, 220, 0) 72%), radial-gradient(ellipse 120% 90% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 10, 30, 0.35) 100%); }
 .hero .fig { position: absolute; inset: 0; --tx: max(5vw, 16px, (100% - 1180px) / 2); -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--tx) + 640px), #000 calc(var(--tx) + 920px)); mask-image: linear-gradient(90deg, transparent calc(var(--tx) + 640px), #000 calc(var(--tx) + 920px)); }
 .id { position: relative; max-width: 620px; }
 h1 { margin: 0; font: 600 clamp(40px, 6vw, 60px)/1.05 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
@@ -82,10 +84,17 @@ h3 { margin: 0; font: 600 20px/1.3 var(--serif); color: var(--head); text-wrap: 
 .row li { margin: 0 0 12px; padding-left: 16px; position: relative; }
 .row li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 .row li:last-child { margin-bottom: 0; }
-.row li i:first-child { font-style: italic; font-weight: 600; }
+.row li > i:first-child, .row li > a.t:first-child > i { font-style: italic; font-weight: 600; }
+.row a.t { color: inherit; text-decoration-color: var(--rule); }
+.row a.t:hover { text-decoration-color: var(--gold); }
+.row h4 { margin: 0 0 12px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.row ul + h4 { margin-top: 26px; }
 .row li.prog { color: var(--muted); font-size: 16px; }
 .row li.prog::before { background: var(--rule); }
 .rfig { display: block; width: 100%; max-width: 360px; height: auto; margin: 18px 0 0; }
+.figrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px clamp(24px, 3vw, 40px); align-items: end; margin-top: 30px; }
+.figrow .rfig { margin: 0; max-width: 360px; }
+@media (max-width: 560px) { .figrow { grid-template-columns: minmax(0, 1fr); } }
 
 .pubs h3 { margin: 26px 0 12px; }
 .pubs ol { margin: 0; padding-left: 1.9em; }
@@ -274,6 +283,9 @@ figcaption { margin-top: 10px; font-size: 15px; line-height: 1.5; color: var(--m
 .hero.pf .role { margin-top: 18px; color: #dce6f1; }
 .hero.pf .tag { margin-top: 34px; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.42; max-width: 21em; text-wrap: balance; }
 .hero.pf .tag::before { content: ""; display: block; width: 48px; height: 2px; margin-bottom: 20px; background: var(--gold); }
+.hero.pf .kw { display: flex; flex-wrap: wrap; gap: 6px 30px; margin: 16px 0 0; padding: 0; overflow: hidden; font: 500 14px/1.4 var(--sans); letter-spacing: 0.03em; color: #c9daee; max-width: 36em; }
+.hero.pf .kw span { position: relative; white-space: nowrap; }
+.hero.pf .kw span::before { content: ""; position: absolute; left: -17px; top: 0.56em; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
 .hero.pf .links { margin-top: 36px; }
 .links a.pri { background: var(--gold); border-color: var(--gold); color: #00264a; font-weight: 600; }
 .links a.pri:hover { background: #ffc634; border-color: #ffc634; }
