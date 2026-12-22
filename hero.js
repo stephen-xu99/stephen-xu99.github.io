@@ -2,7 +2,8 @@
 // drawn like gold leaf and silver point on indigo.
 //   0. pyramidal neurons that grow out of their cell bodies, then fire (neural data; the arbors are
 //      generated here with simple branching rules, not traced from real reconstructions)
-//   1. a smooth surface that creases and then crumples, its creases mended in gold (semiparametric theory)
+//   1. a smooth surface that takes one crease and then crumples (semiparametric theory); the first crease,
+//      where the derivative fails, is the only gold, every other fold is told by light and shade
 //   2. a mouse with a Neuropixels probe, and the spike trains its sites record, under a shared intensity (point processes)
 //   3. a brain in side view, electrodes at 10-20 positions, their EEG traces (neural signals)
 //   4. a picture is seen: light enters the eyes, runs along the visual pathway to the visual cortex,
@@ -52,7 +53,7 @@
   // drawing style of each shape: trail length (in 1/30 s), dot size, trail and dot opacity
   const TRAIL = [9, 3, 2, 8, 0, 9, 15], DOT = [1.25, 1.75, 1.3, 1.2, 2.4, 1.25, 1.15];
   const TRAILA = [0.55, 0.4, 0.3, 0.42, 0.2, 0.42, 0.5], DOTA = [0.9, 0.95, 0.95, 0.8, 0.8, 0.85, 0.75];
-  const GLOW = [1, 0.6, 0.6, 0.7, 0.08, 0.75, 0.45];   // strength of the glow on each shape
+  const GLOW = [1, 0.42, 0.6, 0.7, 0.08, 0.75, 0.45];   // strength of the glow on each shape
   const start = s => { let t = 0; for (let i = 0; i < s; i++) t += HOLD[i] + MORPH; return t; };
   // the sheet alone: smooth, creases, holds, crumples, holds, relaxes back to smooth
   const OCYC = 16;
@@ -1270,9 +1271,11 @@
 
   // ------------------------------------------------------------------ 1. the sheet
   // A sheet over [-2, 2] x [-1.6, 1.6], triangulated with jitter. During its hold it goes from a
-  // smooth bend, to a single crease along the middle (gold), to a crumpled sheet.
+  // smooth bend, to a single crease along the middle (gold), to a crumpled sheet. The paper itself is
+  // drawn as light: each facet is filled by how it faces the lamp, ridges catch a thin bright edge,
+  // valleys stay dim. Gold belongs to the first crease alone, and tapers out at both ends.
   const SX = 2.0, SY = 1.6, NX = 8, NY = 6, CYL = 0.3, FOLD = 0.62;
-  let MV, MT, ME, Zs, Zf, Zn, Mz, Mx3, My3, Mz3, Msx, Msy, Mdp, Tsh, Nx, Ny, Nz, cyw = 1, syw = 0, MA = null, MS = null;
+  let MV, MT, ME, Zs, Zf, Zn, Mz, Mx3, My3, Mz3, Msx, Msy, Mdp, Tsh, Nx, Ny, Nz, cyw = 1, syw = 0, Mmean = 0, MC, MB;
   function makeSheet() {
     const dx = 2 * SX / NX, dy = 2 * SY / NY;
     MV = [];
@@ -1303,6 +1306,14 @@
       if (em.has(key)) em.get(key).push(t); else em.set(key, [a, b, t]);
     }));
     ME = [...em.values()].filter(e => e.length === 4 && !(MV[e[0]][0] === 0 && MV[e[1]][0] === 0));
+    // the corner of the second facet that is not on the edge: above or below the first facet, valley or ridge
+    ME.forEach(e => e.push(MT[e[3]].find(v => v !== e[0] && v !== e[1])));
+    MC = []; MB = [];                                       // the main crease, and the rim of the sheet
+    for (let k = 0; k <= NY; k++) MC.push(id(NX / 2, k));
+    for (let i = 0; i < NX; i++) MB.push(id(i, 0));
+    for (let k = 0; k < NY; k++) MB.push(id(NX, k));
+    for (let i = NX; i > 0; i--) MB.push(id(i, NY));
+    for (let k = NY; k > 0; k--) MB.push(id(0, k));
   }
   function locate(u, v, j) {
     for (let t = 0; t < MT.length; t++) {
@@ -1316,20 +1327,25 @@
     st[j] = 0; b0[j] = 1; b1[j] = 0; b2[j] = 0;
   }
   const LX = -0.5, LY = -0.35, LZ = 0.79;   // light from the upper left, a little in front
+  const TILT = 0.98, CE = Math.cos(TILT), SE = Math.sin(TILT), DV = 7.5;   // the eye's elevation and distance
+  function project(x, y, z) {   // a point of the sheet to the screen
+    const xr = x * cyw - y * syw, yr = x * syw + y * cyw, zz = z - Mmean;
+    const p = DV / (DV - (zz * SE - yr * CE));
+    return [G.cx + G.S * xr * p, G.cy - G.S * (zz * CE + yr * SE) * p];
+  }
   function sheetFrame(sf, sc) {
     curSf = sf; curSc = sc;
     const n = MV.length;
     let mean = 0;
     for (let v = 0; v < n; v++) { Mz[v] = (1 - sf) * Zs[v] + sf * Zf[v] + sc * Zn[v]; mean += Mz[v]; }
-    mean /= n;
-    const yaw = only ? -0.62 + 0.2 * Math.sin(TAU * clock / 70) : -0.62 + 0.05 * clock;
+    mean /= n; Mmean = mean;
+    const yaw = -0.62 + 0.2 * Math.sin(TAU * clock / 70);
     cyw = Math.cos(yaw); syw = Math.sin(yaw);
-    const el = 0.98, ce = Math.cos(el), se = Math.sin(el), D = 7.5;
     for (let v = 0; v < n; v++) {
       const x = MV[v][0], y = MV[v][1], z = Mz[v] - mean;
       const xr = x * cyw - y * syw, yr = x * syw + y * cyw;
       Mx3[v] = xr; My3[v] = yr; Mz3[v] = z;
-      const up = z * ce + yr * se, depth = z * se - yr * ce, p = D / (D - depth);
+      const up = z * CE + yr * SE, depth = z * SE - yr * CE, p = DV / (DV - depth);
       Msx[v] = G.cx + G.S * xr * p; Msy[v] = G.cy - G.S * up * p; Mdp[v] = depth;
     }
     for (let t = 0; t < MT.length; t++) {
@@ -1347,13 +1363,75 @@
     const t = st[i], [a, b, c] = MT[t];
     out[0] = b0[i] * Msx[a] + b1[i] * Msx[b] + b2[i] * Msx[c];
     out[1] = b0[i] * Msy[a] + b1[i] * Msy[b] + b2[i] * Msy[c];
-    if (gold[i]) { out[2] = 0.3 + 0.7 * curSf; return; }
+    if (gold[i]) { out[2] = 0.42 * curSf * smooth(0, 0.3, 1 - Math.abs(sv[i]) / SY); return; }
     // smooth shading on the smooth surface, facet shading once it is creased
     const nx0 = -2 * CYL * su[i] * (1 - curSf), nl = Math.hypot(nx0, 1);
     const sm = 0.1 + 0.9 * Math.pow(clamp((nx0 * cyw * LX + nx0 * syw * LY + LZ) / nl), 2.6);
     const flat = Math.max(curSf, curSc);
     const dep = b0[i] * Mdp[a] + b1[i] * Mdp[b] + b2[i] * Mdp[c];
     out[2] = (sm + (Tsh[t] - sm) * flat) * (0.72 + 0.28 * clamp(0.5 + dep / 3));
+  }
+
+  // the paper: fills, rim, folds, and the one gold crease (everything adds light, nothing covers)
+  function drawPaper(a) {
+    const w = Math.max(curSf, curSc), u = 1 - w;
+    const fill = v => 'rgba(' + BLUE + ',' + v.toFixed(4) + ')';
+    if (u > 0.01) {   // the smooth surface: straight strips along the crease direction, shaded one by one
+      const K = 56, top = [], bot = [];
+      for (let k = 0; k <= K; k++) {
+        const x = -SX + 2 * SX * k / K, z = (1 - curSf) * CYL * x * x + curSf * FOLD * Math.abs(x);
+        top.push(project(x, -SY, z)); bot.push(project(x, SY, z));
+      }
+      for (let k = 0; k < K; k++) {
+        const x = -SX + 2 * SX * (k + 0.5) / K, nx = -2 * CYL * x, nl = Math.hypot(nx, 1);
+        const sh = Math.pow(clamp((nx * cyw * LX + nx * syw * LY + LZ) / nl), 2.6);
+        ctx.fillStyle = fill(a * u * (0.01 + 0.165 * sh));
+        ctx.beginPath(); ctx.moveTo(...top[k]); ctx.lineTo(...top[k + 1]); ctx.lineTo(...bot[k + 1]); ctx.lineTo(...bot[k]); ctx.fill();
+      }
+      ctx.beginPath(); top.forEach(p => ctx.lineTo(...p)); bot.reverse().forEach(p => ctx.lineTo(...p)); ctx.closePath();
+      ctx.lineWidth = 1; ctx.strokeStyle = fill(0.3 * a * u); ctx.stroke();
+    }
+    if (w > 0.01) {
+      for (let t = 0; t < MT.length; t++) {
+        const [p, q, r] = MT[t];
+        ctx.fillStyle = fill(a * w * (0.01 + 0.185 * (Tsh[t] - 0.1)));
+        ctx.beginPath(); ctx.moveTo(Msx[p], Msy[p]); ctx.lineTo(Msx[q], Msy[q]); ctx.lineTo(Msx[r], Msy[r]); ctx.fill();
+      }
+      ctx.beginPath(); MB.forEach(v => ctx.lineTo(Msx[v], Msy[v])); ctx.closePath();
+      ctx.lineWidth = 1; ctx.strokeStyle = fill(0.3 * a * w); ctx.stroke();
+    }
+    if (curSc > 0.02) {   // the other folds: a ridge catches light in proportion to its angle, a valley barely
+      const P = [0, 1, 2, 3, 4].map(() => new Path2D());
+      for (const [p, q, t1, t2, o] of ME) {
+        const ang = Math.acos(clamp(Nx[t1] * Nx[t2] + Ny[t1] * Ny[t2] + Nz[t1] * Nz[t2], -1, 1));
+        if (ang < 0.08) continue;
+        const above = Nx[t1] * (Mx3[o] - Mx3[p]) + Ny[t1] * (My3[o] - My3[p]) + Nz[t1] * (Mz3[o] - Mz3[p]) > 0;
+        const l = above ? 0 : 1 + Math.min(3, Math.floor(ang / 0.3));
+        P[l].moveTo(Msx[p], Msy[p]); P[l].lineTo(Msx[q], Msy[q]);
+      }
+      ctx.lineCap = 'round'; ctx.lineWidth = small ? 0.8 : 1;
+      [0.07, 0.12, 0.24, 0.38, 0.52].forEach((v, l) => { ctx.strokeStyle = fill(v * curSc * a); ctx.stroke(P[l]); });
+      ctx.lineCap = 'butt';
+    }
+    // the crease: opens from the middle outward, a brush line, widest at the middle and gone at the ends
+    if (curSf > 0.01) {
+      const pts = [], M = 72, ends = MC.length - 1;
+      for (let k = 0; k <= M; k++) {
+        const s = clamp(0.5 + (k / M - 0.5) * curSf, 0, 1) * ends, j = Math.min(ends - 1, Math.floor(s)), f = s - j, p = MC[j], q = MC[j + 1];
+        pts.push([Msx[p] + f * (Msx[q] - Msx[p]), Msy[p] + f * (Msy[q] - Msy[p])]);
+      }
+      const L0 = [], R0 = [], top = small ? 1.5 : 2.3;
+      pts.forEach(([x, y], k) => {
+        const A = pts[Math.max(0, k - 1)], B = pts[Math.min(M, k + 1)], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy) || 1;
+        const h = 0.5 * top * Math.pow(Math.sin(Math.PI * k / M), 0.7);
+        L0.push([x - dy / n * h, y + dx / n * h]); R0.push([x + dy / n * h, y - dx / n * h]);
+      });
+      const e = pts[M], g = ctx.createLinearGradient(pts[0][0], pts[0][1], e[0], e[1]), al = a * smooth(0, 0.3, curSf);
+      [[0, 0], [0.22, 0.75], [0.5, 1], [0.78, 0.75], [1, 0]].forEach(([s, v]) => g.addColorStop(s, 'rgba(' + GOLD + ',' + (v * al).toFixed(3) + ')'));
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = g;   // laid on top, so the gold keeps its own colour
+      ctx.beginPath(); L0.forEach(p => ctx.lineTo(...p)); R0.reverse().forEach(p => ctx.lineTo(...p)); ctx.fill();
+      ctx.globalCompositeOperation = 'lighter';
+    }
   }
 
   // ------------------------------------------------------------------ set up
@@ -1583,36 +1661,8 @@
       ctx.lineWidth = small ? 0.8 : 1;
       LA.forEach((a, k) => { ctx.strokeStyle = 'rgba(' + BLUE + ',' + (a * ba).toFixed(3) + ')'; ctx.stroke(brainPaths[k]); });
     }
-    // creases of the sheet: brighter where the fold between two facets is sharper
-    const ca = mix[SHEET] * curSc;
-    if (ca > 0.02 && sheetOn) {
-      const P = [new Path2D(), new Path2D(), new Path2D()];
-      if (!MA || MA.length !== ME.length) { MA = new Float32Array(ME.length); MS = new Float32Array(ME.length); }
-      for (let k = 0; k < ME.length; k++) {
-        const [, , t1, t2] = ME[k];
-        MA[k] = Math.acos(clamp(Nx[t1] * Nx[t2] + Ny[t1] * Ny[t2] + Nz[t1] * Nz[t2], -1, 1));
-      }
-      // gold only on the sharpest tenth of the folds, so the seams stay few and read as lines
-      MS.set(MA); MS.sort();
-      const gq = Math.max(0.55, MS[Math.floor(0.9 * (MS.length - 1))]);
-      for (let k = 0; k < ME.length; k++) {
-        const ang = MA[k];
-        if (ang < 0.16) continue;
-        const lvl = ang >= gq ? 2 : ang > 0.32 ? 1 : 0;
-        const [u, v] = ME[k];
-        P[lvl].moveTo(Msx[u], Msy[u]); P[lvl].lineTo(Msx[v], Msy[v]);
-      }
-      // mended in gold, like kintsugi: the sharper the fold, the more gold
-      ctx.lineCap = 'round';
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + BLUE + ',' + (0.06 * ca).toFixed(3) + ')'; ctx.stroke(P[0]);
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + BLUE + ',' + (0.14 * ca).toFixed(3) + ')'; ctx.stroke(P[1]);
-      ctx.lineWidth = small ? 1.1 : 1.3; ctx.strokeStyle = 'rgba(' + GOLD + ',' + (0.45 * ca).toFixed(3) + ')'; ctx.stroke(P[2]);
-      const sw = frac(clock / 6) * 2.4 - 0.7, x0 = G.l + sw * G.w;
-      const gr = ctx.createLinearGradient(x0 - 0.2 * G.w, G.t, x0 + 0.2 * G.w, G.b);
-      gr.addColorStop(0, 'rgba(255,236,180,0)'); gr.addColorStop(0.5, 'rgba(255,236,180,' + (0.6 * ca).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,236,180,0)');
-      ctx.strokeStyle = gr; ctx.lineWidth = small ? 0.8 : 1; ctx.stroke(P[2]);
-      ctx.lineCap = 'butt';
-    }
+    const sa = mix[SHEET] * mix[SHEET];
+    if (sa > 0.02 && sheetOn) drawPaper(sa);
     ctx.globalCompositeOperation = 'source-over';
     if (quality < 2) { glow(blend(GLOW) * (small ? 0.8 : 1)); ctx.globalCompositeOperation = 'source-over'; }
   }
